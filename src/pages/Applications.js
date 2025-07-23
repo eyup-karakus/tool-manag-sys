@@ -36,7 +36,7 @@ const ApplicationManagement = () => {
   const [error, setError] = useState(null);
 
   // API Base URL
-  const API_BASE_URL = 'https://supplierportalapi-f7g7dya7cjd9hnfm.germanywestcentral-01.azurewebsites.net/index.html';
+  const API_BASE_URL = 'https://supplierportalapi-f7g7dya7cjd9hnfm.germanywestcentral-01.azurewebsites.net/api';
 
   // Available Icons for Applications
   const availableIcons = [

@@ -34,7 +34,7 @@ const Settings = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [permissionTypes, setPermissionTypes] = useState([]);
 
-  const API_BASE_URL = 'https://supplierportalapi-f7g7dya7cjd9hnfm.germanywestcentral-01.azurewebsites.net/index.html';
+  const API_BASE_URL = 'https://supplierportalapi-f7g7dya7cjd9hnfm.germanywestcentral-01.azurewebsites.net/api';
 
   // API Functions
   const fetchRoles = async () => {

@@ -36,7 +36,7 @@ const UserManagement = () => {
   const [error, setError] = useState(null);
 
   // API Base URL
-  const API_BASE_URL = 'https://supplierportalapi-f7g7dya7cjd9hnfm.germanywestcentral-01.azurewebsites.net/index.html'; // Backend URL'inizi buraya yazın
+  const API_BASE_URL = 'https://supplierportalapi-f7g7dya7cjd9hnfm.germanywestcentral-01.azurewebsites.net/api'; // Backend URL'inizi buraya yazın
 
   // API Helper Functions
   const getAuthHeaders = () => {
