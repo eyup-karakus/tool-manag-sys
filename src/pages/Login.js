@@ -1,19 +1,7 @@
 import React, { useState } from 'react';
-import { 
-  Eye, 
-  EyeOff, 
-  Lock, 
-  Mail, 
-  Shield, 
-  AlertCircle,
-  CheckCircle,
-  Loader,
-  ArrowRight,
-  Key,
-  Globe,
-  Users,
-  Server
-} from 'lucide-react';
+import { Eye, EyeOff, Lock, User, Shield, Server, LogIn } from 'lucide-react';
+import logo from '../assets/daiichi-logo.png';
+import API_BASE_URL from '../config';
 
 const Login = ({ onLogin }) => {
   const [formData, setFormData] = useState({
@@ -25,18 +13,16 @@ const Login = ({ onLogin }) => {
   const [error, setError] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
 
-  // Token validation function
   const validateToken = async (token) => {
     try {
-      const response = await fetch('https://supplierportalapi-f7g7dya7cjd9hnfm.germanywestcentral-01.azurewebsites.net/api/Auth/validate-token', {
+      const response = await fetch(`${API_BASE_URL}/Auth/validate-token`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Accept': 'application/json'
         },
-        body: JSON.stringify(token)
+        body: JSON.stringify(token),
       });
-
+      
       const data = await response.json();
       return data.success ? data.data : null;
     } catch (error) {
@@ -51,33 +37,32 @@ const Login = ({ onLogin }) => {
     setError('');
 
     try {
-      const response = await fetch('https://supplierportalapi-f7g7dya7cjd9hnfm.germanywestcentral-01.azurewebsites.net/api/Auth/login', {
+      const response = await fetch(`${API_BASE_URL}/Auth/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Accept': 'application/json'
         },
-        body: JSON.stringify({
-          username: formData.username,
-          password: formData.password
-        })
+        body: JSON.stringify(formData),
       });
 
       const data = await response.json();
 
-      if (response.ok && data.success) {
-        // Token'ı validate et
+      if (data.success) {
         const validationResult = await validateToken(data.data.token);
         
         if (validationResult) {
           const authData = {
             token: data.data.token,
             user: {
-              userId: validationResult.userId,
-              username: data.data.username,
-              fullName: data.data.fullName,
-              email: data.data.email,
-              roles: data.data.roles,
+              id: validationResult.userId,
+              username: validationResult.username,
+              email: validationResult.email,
+              firstName: validationResult.firstName,
+              lastName: validationResult.lastName,
+              roles: validationResult.roles,
+              permissions: validationResult.permissions,
+              organizationId: validationResult.organizationId,
+              organizationName: validationResult.organizationName,
               detailedRoles: validationResult.detailedRoles,
               hasAdminRole: validationResult.hasAdminRole,
               hasUserRole: validationResult.hasUserRole,
@@ -85,26 +70,23 @@ const Login = ({ onLogin }) => {
             }
           };
 
-          // Store token and user info
           const storage = rememberMe ? localStorage : sessionStorage;
           storage.setItem('authToken', authData.token);
           storage.setItem('userInfo', JSON.stringify(authData.user));
-          
-          // Call parent login handler
+         
           onLogin(authData);
         } else {
-          setError('Token validation failed. Please try again.');
+          setError('Token doğrulama başarısız. Lütfen tekrar deneyin.');
         }
       } else {
-        // API'den gelen error mesajlarını kontrol et
         if (data.errors && data.errors.length > 0) {
           setError(data.errors.join(', '));
         } else {
-          setError(data.message || 'Login failed. Please check your credentials.');
+          setError(data.message || 'Giriş başarısız. Bilgilerinizi kontrol edin.');
         }
       }
     } catch (err) {
-      setError('Network error. Please check your connection and try again.');
+      setError('Bağlantı hatası. Lütfen internet bağlantınızı kontrol edin.');
       console.error('Login error:', err);
     } finally {
       setIsLoading(false);
@@ -117,256 +99,196 @@ const Login = ({ onLogin }) => {
       ...prev,
       [name]: value
     }));
-    // Clear error when user starts typing
     if (error) setError('');
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 flex items-center justify-center p-4">
-      <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900 relative overflow-hidden">
+      {/* Animated Background Elements */}
+      <div className="absolute inset-0">
+        {/* Floating geometric shapes */}
+        <div className="absolute top-20 left-20 w-32 h-32 bg-blue-500/10 rounded-full animate-pulse"></div>
+        <div className="absolute top-40 right-32 w-24 h-24 bg-indigo-500/10 rounded-lg rotate-45 animate-bounce"></div>
+        <div className="absolute bottom-32 left-40 w-28 h-28 bg-purple-500/10 rounded-full animate-pulse delay-1000"></div>
+        <div className="absolute bottom-20 right-20 w-20 h-20 bg-cyan-500/10 rounded-lg rotate-12 animate-bounce delay-500"></div>
         
-        {/* Left Side - Branding & Features */}
-        <div className="hidden lg:block space-y-8">
-          <div className="space-y-6">
-            <div className="flex items-center space-x-3">
-              <div className="p-3 bg-blue-600 rounded-xl">
-                <Shield className="h-8 w-8 text-white" />
-              </div>
-              <div>
-                <h1 className="text-3xl font-bold text-gray-900">Tool Management System</h1>
-                <p className="text-gray-600">Secure Single Sign-On Platform</p>
-              </div>
-            </div>
-            
-            <p className="text-xl text-gray-700 leading-relaxed">
-              Streamline your organization's access management with enterprise-grade security and seamless user experience.
-            </p>
-          </div>
+        {/* Grid pattern */}
+        <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
+        
+        {/* Light effects */}
+        <div className="absolute top-0 left-1/4 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl animate-pulse delay-1000"></div>
+      </div>
 
-          {/* Features Grid */}
-          <div className="grid grid-cols-2 gap-6">
-            <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
-              <div className="p-3 bg-blue-100 rounded-lg w-fit mb-4">
-                <Key className="h-6 w-6 text-blue-600" />
-              </div>
-              <h3 className="font-semibold text-gray-900 mb-2">Single Sign-On</h3>
-              <p className="text-sm text-gray-600">Access all your applications with one secure login</p>
-            </div>
-            
-            <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
-              <div className="p-3 bg-green-100 rounded-lg w-fit mb-4">
-                <Users className="h-6 w-6 text-green-600" />
-              </div>
-              <h3 className="font-semibold text-gray-900 mb-2">User Management</h3>
-              <p className="text-sm text-gray-600">Centralized user provisioning and access control</p>
-            </div>
-            
-            <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
-              <div className="p-3 bg-purple-100 rounded-lg w-fit mb-4">
-                <Globe className="h-6 w-6 text-purple-600" />
-              </div>
-              <h3 className="font-semibold text-gray-900 mb-2">Multi-Protocol</h3>
-              <p className="text-sm text-gray-600">SAML, OAuth2, JWT, and LDAP support</p>
-            </div>
-            
-            <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
-              <div className="p-3 bg-orange-100 rounded-lg w-fit mb-4">
-                <Server className="h-6 w-6 text-orange-600" />
-              </div>
-              <h3 className="font-semibold text-gray-900 mb-2">Enterprise Ready</h3>
-              <p className="text-sm text-gray-600">Scalable, secure, and compliant infrastructure</p>
-            </div>
-          </div>
-
-          {/* Stats */}
-          <div className="bg-gradient-to-r from-blue-600 to-indigo-600 p-6 rounded-xl text-white">
-            <div className="grid grid-cols-3 gap-4 text-center">
-              <div>
-                <div className="text-2xl font-bold">99.9%</div>
-                <div className="text-sm text-blue-100">Uptime</div>
-              </div>
-              <div>
-                <div className="text-2xl font-bold">500+</div>
-                <div className="text-sm text-blue-100">Applications</div>
-              </div>
-              <div>
-                <div className="text-2xl font-bold">10K+</div>
-                <div className="text-sm text-blue-100">Users</div>
-              </div>
+      {/* Main Content */}
+      <div className="relative z-10 min-h-screen flex">
+        {/* Left Panel - Corporate Branding */}
+        <div className="hidden lg:flex lg:w-1/2 xl:w-2/5 bg-gradient-to-br from-blue-900/50 to-indigo-900/50 backdrop-blur-sm">
+          <div className="flex flex-col justify-center px-12 xl:px-16 w-full">
+            {/* Logo and Company Info */}
+            <div className="mb-12">
+              <img src={logo} alt="DAIICHI" className="h-16 w-auto mb-6" />
+              <h1 className="text-4xl xl:text-5xl font-bold text-white mb-4">
+                Yetkilendirme Yönetim
+                <span className="block text-blue-300">Sistemi</span>
+              </h1>
+              <p className="text-xl text-gray-300 leading-relaxed">
+                Erişim Haklarını ve Yetkilendirmeleri Tek Bir Yerden Yönetin
+              </p>
             </div>
           </div>
         </div>
 
-        {/* Right Side - Login Form */}
-        <div className="w-full max-w-md mx-auto">
-          <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-8">
-            
-            {/* Mobile Header */}
-            <div className="lg:hidden mb-8 text-center">
-              <div className="flex items-center justify-center space-x-2 mb-4">
-                <div className="p-2 bg-blue-600 rounded-lg">
-                  <Shield className="h-6 w-6 text-white" />
-                </div>
-                <h1 className="text-xl font-bold text-gray-900">TMS</h1>
-              </div>
+        {/* Right Panel - Login Form */}
+        <div className="flex-1 flex items-center justify-center px-6 py-12">
+          <div className="w-full max-w-md">
+            {/* Mobile Logo */}
+            <div className="lg:hidden text-center mb-8">
+              <img src={logo} alt="DAIICHI" className="h-12 w-auto mx-auto mb-4" />
+              <h2 className="text-2xl font-bold text-white">Sistem Girişi</h2>
+              <p className="text-gray-400 mt-2">Hesabınıza güvenli giriş yapın</p>
             </div>
 
-            {/* Form Header */}
-            <div className="text-center mb-8">
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">Welcome Back</h2>
-              <p className="text-gray-600">Sign in to your account to continue</p>
+            {/* Desktop Form Header */}
+            <div className="hidden lg:block text-center mb-8">
+              <h2 className="text-3xl font-bold text-white mb-2">Hoş Geldiniz</h2>
+              <p className="text-gray-400">Lütfen giriş bilgilerinizi giriniz</p>
             </div>
 
             {/* Error Message */}
             {error && (
-              <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-start space-x-3">
-                <AlertCircle className="h-5 w-5 text-red-600 mt-0.5 flex-shrink-0" />
-                <div>
-                  <p className="text-sm font-medium text-red-800">Authentication Failed</p>
-                  <p className="text-sm text-red-700">{error}</p>
-                </div>
+              <div
+                data-testid="error-box"
+                className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-lg"
+              >
+                <p className="text-red-400 text-sm">{error}</p>
               </div>
             )}
 
             {/* Login Form */}
             <form onSubmit={handleSubmit} className="space-y-6">
-              
-              {/* Username/Email Field */}
+              {/* Username Field */}
               <div>
-                <label htmlFor="username" className="block text-sm font-medium text-gray-700 mb-2">
-                  Username or Email
+                <label className="block text-sm font-medium text-gray-300 mb-2">
+                  Kullanıcı Adı
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Mail className="h-5 w-5 text-gray-400" />
+                    <User className="h-5 w-5 text-gray-400" />
                   </div>
                   <input
-                    id="username"
-                    name="username"
+                    data-testid="username"
                     type="text"
-                    required
+                    name="username"
                     value={formData.username}
                     onChange={handleInputChange}
-                    className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
-                    placeholder="Enter your username or email"
-                    disabled={isLoading}
+                    className="w-full pl-10 pr-4 py-3 bg-white/5 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                    placeholder="Kullanıcı adınızı giriniz"
+                    required
                   />
                 </div>
               </div>
 
               {/* Password Field */}
               <div>
-                <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
-                  Password
+                <label className="block text-sm font-medium text-gray-300 mb-2">
+                  Şifre
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                     <Lock className="h-5 w-5 text-gray-400" />
                   </div>
                   <input
-                    id="password"
+                    data-testid="password"
+                    type={showPassword ? 'text' : 'password'}
                     name="password"
-                    type={showPassword ? "text" : "password"}
-                    required
                     value={formData.password}
                     onChange={handleInputChange}
-                    className="block w-full pl-10 pr-12 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
-                    placeholder="Enter your password"
-                    disabled={isLoading}
+                    className="w-full pl-10 pr-12 py-3 bg-white/5 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                    placeholder="Şifrenizi giriniz"
+                    required
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center hover:text-gray-700 transition-colors"
-                    disabled={isLoading}
+                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-300 transition-colors"
                   >
-                    {showPassword ? (
-                      <EyeOff className="h-5 w-5 text-gray-400" />
-                    ) : (
-                      <Eye className="h-5 w-5 text-gray-400" />
-                    )}
+                    {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                   </button>
                 </div>
               </div>
 
               {/* Remember Me & Forgot Password */}
               <div className="flex items-center justify-between">
-                <div className="flex items-center">
+                <label className="flex items-center">
                   <input
-                    id="remember-me"
-                    name="remember-me"
+                    data-testid="remember-me"
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded transition-colors"
-                    disabled={isLoading}
+                    className="w-4 h-4 text-blue-600 bg-gray-700 border-gray-600 rounded focus:ring-blue-500 focus:ring-2"
                   />
-                  <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-700">
-                    Remember me
-                  </label>
-                </div>
+                  <span className="ml-2 text-sm text-gray-300">Beni Hatırla</span>
+                </label>
                 <button
                   type="button"
-                  className="text-sm text-blue-600 hover:text-blue-800 font-medium transition-colors"
-                  disabled={isLoading}
+                  className="text-sm text-blue-400 hover:text-blue-300 transition-colors"
                 >
-                  Forgot password?
+                  Şifremi Unuttum
                 </button>
               </div>
 
-              {/* Submit Button */}
+              {/* Login Button */}
               <button
+                data-testid="login-submit"
                 type="submit"
-                disabled={isLoading || !formData.username || !formData.password}
-                className="w-full flex items-center justify-center px-4 py-3 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                disabled={isLoading}
+                className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:from-gray-600 disabled:to-gray-700 text-white font-semibold py-3 px-4 rounded-lg transition-all duration-200 flex items-center justify-center space-x-2 shadow-lg hover:shadow-xl disabled:cursor-not-allowed"
               >
                 {isLoading ? (
                   <>
-                    <Loader className="animate-spin -ml-1 mr-3 h-5 w-5" />
-                    Signing in...
+                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                    <span>Giriş Yapılıyor...</span>
                   </>
                 ) : (
                   <>
-                    Sign in
-                    <ArrowRight className="ml-2 h-4 w-4" />
+                    <LogIn className="h-5 w-5" />
+                    <span>Giriş Yap</span>
                   </>
                 )}
               </button>
-
             </form>
 
-            {/* Divider */}
-            <div className="mt-8 pt-6 border-t border-gray-200">
-              <div className="text-center">
-                <p className="text-sm text-gray-600">
-                  Need help? Contact your system administrator
-                </p>
+            {/* Footer */}
+            <div className="mt-8 text-center space-y-4">
+              <div className="flex items-center justify-center space-x-4 text-xs text-gray-500">
+                <div className="flex items-center space-x-1">
+                  <Shield className="w-3 h-3" />
+                  <span></span>
+                </div>
+                <span>•</span>
+                <div className="flex items-center space-x-1">
+                  <Lock className="w-3 h-3" />
+                  <span></span>
+                </div>
               </div>
-            </div>
-
-            {/* Security Badge */}
-            <div className="mt-6 flex items-center justify-center space-x-2 text-xs text-gray-500">
-              <Shield className="h-4 w-4" />
-              <span>Secured with enterprise-grade encryption</span>
-            </div>
-
-          </div>
-
-          {/* Footer */}
-          <div className="mt-8 text-center text-sm text-gray-500">
-            <p>&copy; 2024 Tool Management System. All rights reserved.</p>
-            <div className="mt-2 space-x-4">
-              <button className="hover:text-gray-700 transition-colors">Privacy Policy</button>
-              <span>•</span>
-              <button className="hover:text-gray-700 transition-colors">Terms of Service</button>
-              <span>•</span>
-              <button className="hover:text-gray-700 transition-colors">Support</button>
+              <p className="text-xs text-gray-500">
+                DAIICHI Yetkilendirme Yönetim Sistemi v1 1.0
+              </p>
+              <p className="text-xs text-gray-500">
+                © 2025 DAIICHI ELEKTRONIK SAN. VE TİC. A.Ş. Tüm hakları saklıdır.
+              </p>
+              <div className="flex items-center justify-center space-x-4 text-xs text-gray-400">
+                <span></span>
+                <span>•</span>
+                <span></span>
+              </div>
             </div>
           </div>
         </div>
-
       </div>
     </div>
+
   );
 };
 

@@ -8,12 +8,17 @@ import Activity from './pages/Activity';
 import Applications from './pages/Applications';
 import Authentications from './pages/Authentications';
 import UserManagement from './pages/UserManagement';
+import AccessManagement from './pages/AccessManagement';
+import YetkiTalep from './pages/YetkiTalep';
 import Certificates from './pages/Certificates';
 import Monitoring from './pages/Monitoring';
 import Settings from './pages/Settings';
+import Profile from './pages/Profile';
+import { AuthProvider } from './contexts/AuthContext';
+import { LanguageProvider } from './contexts/LanguageContext';
 
 function App() {
-  const [currentPage, setCurrentPage] = useState('dashboard');
+  const [currentPage, setCurrentPage] = useState('user-management');
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -21,7 +26,7 @@ function App() {
   // Token validation function
   const validateToken = async (token) => {
     try {
-      const response = await fetch('https://supplierportalapi-f7g7dya7cjd9hnfm.germanywestcentral-01.azurewebsites.net/index.html', {
+      const response = await fetch('https://supplierportalapi-f7g7dya7cjd9hnfm.germanywestcentral-01.azurewebsites.net/api/Auth/validate-token', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -29,6 +34,10 @@ function App() {
         },
         body: JSON.stringify(token)
       });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
 
       const data = await response.json();
       
@@ -120,7 +129,7 @@ function App() {
     // API'ye logout isteği gönder
     if (token) {
       try {
-        await fetch('https://supplierportalapi-f7g7dya7cjd9hnfm.germanywestcentral-01.azurewebsites.net/index.html', {
+        await fetch('https://supplierportalapi-f7g7dya7cjd9hnfm.germanywestcentral-01.azurewebsites.net/api/Auth/logout', {
           method: 'POST',
           headers: {
             'Authorization': `Bearer ${token}`,
@@ -157,46 +166,66 @@ function App() {
         return <OrganizationManagement user={user} />;
       case 'user-management':
         return <UserManagement user={user} />;
+      case 'access-management':
+        return <AccessManagement user={user} />;
+      case 'yetki-talep':
+        return <YetkiTalep user={user} />;
       case 'certificates':
         return <Certificates />;
       case 'monitoring':
         return <Monitoring />;
       case 'settings':
         return <Settings />;
+      case 'profile':
+        return <Profile user={user} />;
       default:
-        return <Dashboard user={user} />;
+        return <UserManagement user={user} />;
     }
   };
 
   // Show loading spinner while checking authentication
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Verifying authentication...</p>
-        </div>
-      </div>
+      <AuthProvider>
+        <LanguageProvider>
+          <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+            <div className="text-center">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+              <p className="mt-4 text-gray-600">Verifying authentication...</p>
+            </div>
+          </div>
+        </LanguageProvider>
+      </AuthProvider>
     );
   }
 
   // Show login page if not authenticated
   if (!isAuthenticated) {
-    return <Login onLogin={handleLogin} />;
+    return (
+      <AuthProvider>
+        <LanguageProvider>
+          <Login onLogin={handleLogin} />
+        </LanguageProvider>
+      </AuthProvider>
+    );
   }
 
   // Show main application if authenticated
   return (
-    <div className="App">
-      <Layout 
-        onPageChange={setCurrentPage} 
-        currentPage={currentPage}
-        user={user}
-        onLogout={handleLogout}
-      >
-        {renderPage()}
-      </Layout>
-    </div>
+    <AuthProvider>
+      <LanguageProvider>
+        <div className="App">
+          <Layout 
+            onPageChange={setCurrentPage} 
+            currentPage={currentPage}
+            user={user}
+            onLogout={handleLogout}
+          >
+            {renderPage()}
+          </Layout>
+        </div>
+      </LanguageProvider>
+    </AuthProvider>
   );
 }
 

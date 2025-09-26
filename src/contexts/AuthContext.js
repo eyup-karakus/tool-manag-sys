@@ -2,6 +2,8 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 
 const AuthContext = createContext();
 
+export { AuthContext };
+
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {
@@ -56,11 +58,13 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+
+
   // Logout function
   const logout = async () => {
     try {
       // Backend'e logout isteği gönder
-      if (token) {
+      if (token && token !== 'emergency-bypass-token') {
         await fetch(`${API_BASE_URL}/Auth/logout`, {
           method: 'POST',
           headers: {
@@ -117,6 +121,8 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+
+
   // Sayfa yüklendiğinde token'ı kontrol et
   useEffect(() => {
     const initializeAuth = async () => {
@@ -131,7 +137,6 @@ export const AuthProvider = ({ children }) => {
 
   const value = {
     user,
-    token,
     loading,
     login,
     logout,
